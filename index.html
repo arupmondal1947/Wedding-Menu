@@ -15,15 +15,15 @@
   h1{color:#ffe1a0;font-size:clamp(26px,7vw,42px);margin:12px 0 5px;text-shadow:0 2px 12px #d18b36}
   .subtitle{color:#f8d9a0;font-size:15px;letter-spacing:2px}
   .rule{width:75%;height:1px;background:linear-gradient(90deg,transparent,#e6bf70,transparent);margin:18px auto}
-  .viewport{height:57vh;overflow:hidden;position:relative;mask-image:linear-gradient(transparent,black 12%,black 85%,transparent)}
-  .credits{animation:scroll 34s linear infinite;padding-top:55vh}
+  .viewport{height:49vh;overflow:hidden;position:relative;mask-image:linear-gradient(transparent,black 12%,black 85%,transparent)}
+  .credits{animation:scroll 34s linear infinite;padding-top:50vh}
   .credits p{margin:0 0 27px;color:#fff0cf;font-size:clamp(19px,5vw,27px);line-height:1.5;text-shadow:0 1px 8px #9a5c20}
   .credits .category{color:#f1c66d;font-size:14px;letter-spacing:3px;margin-bottom:5px}
   @keyframes scroll{from{transform:translateY(0)}to{transform:translateY(-125%)}}
   .footer{position:absolute;bottom:15px;left:0;right:0;color:#f6d99f;font-size:14px}
   button{border:1px solid #e6c477;background:#4c0914;color:#ffe8b2;border-radius:22px;padding:9px 15px;margin:5px;font-size:14px}
   .controls{position:relative;z-index:2}
-  .hint{font:12px Arial,sans-serif;color:#e8cda2;opacity:.8}
+  .hint{font:12px Arial,sans-serif;color:#e8cda2;opacity:.9;line-height:1.5}
   @media(prefers-reduced-motion:reduce){.credits{animation:none;padding-top:10px}}
 </style>
 </head>
@@ -47,9 +47,10 @@
     </div>
   </div>
   <div class="controls">
-    <button onclick="toggleScroll()">Pause / Play</button>
+    <button onclick="toggleScroll()">Pause / Play Menu</button>
+    <button id="musicButton" onclick="toggleMusic()">▶ Play Wedding Music</button>
     <button onclick="savePage()">Save edited menu</button>
-    <div class="hint">Tap the menu text to edit it, then press “Save edited menu”.</div>
+    <div class="hint">Tap menu text to edit. প্রথমবার গান চালাতে “Play Wedding Music” চাপুন।</div>
   </div>
   <div class="footer"><span contenteditable="true">With love & warm wishes</span>　✦</div>
 </div>
@@ -58,14 +59,76 @@ function toggleScroll(){
   const c=document.getElementById('credits');
   c.style.animationPlayState=c.style.animationPlayState==='paused'?'running':'paused';
 }
+
+/* Original Bengali-wedding-inspired instrumental tune.
+   It is generated in the browser; no external song file is needed. */
+let audioContext = null;
+let musicTimer = null;
+let musicOn = false;
+let noteIndex = 0;
+
+const melody = [
+  [659.25,0.42],[783.99,0.42],[880.00,0.72],[783.99,0.42],
+  [698.46,0.42],[659.25,0.72],[587.33,0.42],[659.25,0.42],
+  [698.46,0.72],[783.99,0.42],[698.46,0.42],[659.25,0.85],
+  [587.33,0.42],[523.25,0.42],[587.33,0.72],[659.25,0.9]
+];
+
+function playNote(freq, start, duration, type, volume){
+  const osc = audioContext.createOscillator();
+  const gain = audioContext.createGain();
+  osc.type = type;
+  osc.frequency.setValueAtTime(freq, start);
+  gain.gain.setValueAtTime(0.0001, start);
+  gain.gain.exponentialRampToValueAtTime(volume, start + 0.035);
+  gain.gain.setTargetAtTime(0.0001, start + duration * 0.72, 0.12);
+  osc.connect(gain);
+  gain.connect(audioContext.destination);
+  osc.start(start);
+  osc.stop(start + duration + 0.35);
+}
+function scheduleMusic(){
+  if(!musicOn) return;
+  const now = audioContext.currentTime + 0.05;
+  const [freq,duration] = melody[noteIndex % melody.length];
+  playNote(freq, now, duration, 'sine', 0.10);
+  // Soft accompanying note gives the tune a gentle, festive feel.
+  const bass = [261.63,293.66,329.63,293.66][Math.floor(noteIndex/4)%4];
+  playNote(bass, now, duration*1.25, 'triangle', 0.035);
+  noteIndex++;
+  musicTimer = setTimeout(scheduleMusic, duration * 1000);
+}
+async function toggleMusic(){
+  const button = document.getElementById('musicButton');
+  if(!musicOn){
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    if(!AudioCtx){
+      alert('এই ব্রাউজারে অডিও চালানো যাচ্ছে না। Chrome দিয়ে খুলে দেখুন।');
+      return;
+    }
+    audioContext = audioContext || new AudioCtx();
+    if(audioContext.state === 'suspended') await audioContext.resume();
+    musicOn = true;
+    button.textContent = 'Ⅱ Pause Wedding Music';
+    scheduleMusic();
+  }else{
+    musicOn = false;
+    clearTimeout(musicTimer);
+    if(audioContext) await audioContext.suspend();
+    button.textContent = '▶ Play Wedding Music';
+  }
+}
 function savePage(){
   const clone=document.documentElement.cloneNode(true);
   const c=clone.querySelector('#credits');
   if(c){c.style.animation='none';c.style.paddingTop='0';}
-  const blob=new Blob(['<!doctype html>\\n'+clone.outerHTML],{type:'text/html;charset=utf-8'});
-  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
-  a.download='wedding-menu-updated.html';a.click();URL.revokeObjectURL(a.href);
-  alert('Updated menu downloaded. Upload this file to Netlify to publish the changes.');
+  const blob=new Blob(['<!doctype html>\n'+clone.outerHTML],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(blob);
+  a.download='index.html';
+  a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),1000);
+  alert('Updated index.html downloaded. Replace the old index.html in your GitHub wedding-menu repository to publish the changes.');
 }
 </script>
 </body>
