@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wedding Menu</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;min-height:100vh;color:#ffe9b0;background:
+    radial-gradient(ellipse at top,rgba(255,190,90,.18),transparent 55%),
+    linear-gradient(145deg,#5b0714,#21030a 70%,#100207);
+    font-family:Georgia,"Noto Serif Bengali",serif;overflow:hidden}
+  .frame{min-height:100vh;border:5px double #d9ad58;margin:10px;padding:18px 14px;position:relative;text-align:center}
+  .ornament{color:#e8c477;letter-spacing:7px;font-size:19px}
+  h1{color:#ffe1a0;font-size:clamp(26px,7vw,42px);margin:12px 0 5px;text-shadow:0 2px 12px #d18b36}
+  .subtitle{color:#f8d9a0;font-size:15px;letter-spacing:2px}
+  .rule{width:75%;height:1px;background:linear-gradient(90deg,transparent,#e6bf70,transparent);margin:18px auto}
+  .viewport{height:57vh;overflow:hidden;position:relative;mask-image:linear-gradient(transparent,black 12%,black 85%,transparent)}
+  .credits{animation:scroll 34s linear infinite;padding-top:55vh}
+  .credits p{margin:0 0 27px;color:#fff0cf;font-size:clamp(19px,5vw,27px);line-height:1.5;text-shadow:0 1px 8px #9a5c20}
+  .credits .category{color:#f1c66d;font-size:14px;letter-spacing:3px;margin-bottom:5px}
+  @keyframes scroll{from{transform:translateY(0)}to{transform:translateY(-125%)}}
+  .footer{position:absolute;bottom:15px;left:0;right:0;color:#f6d99f;font-size:14px}
+  button{border:1px solid #e6c477;background:#4c0914;color:#ffe8b2;border-radius:22px;padding:9px 15px;margin:5px;font-size:14px}
+  .controls{position:relative;z-index:2}
+  .hint{font:12px Arial,sans-serif;color:#e8cda2;opacity:.8}
+  @media(prefers-reduced-motion:reduce){.credits{animation:none;padding-top:10px}}
+</style>
+</head>
+<body>
+<div class="frame">
+  <div class="ornament">✦ ❖ ✦</div>
+  <h1 contenteditable="true">শুভ বিবাহ</h1>
+  <div class="subtitle" contenteditable="true">WEDDING CELEBRATION</div>
+  <div class="rule"></div>
+  <div class="viewport">
+    <div class="credits" id="credits">
+      <p><span class="category">WELCOME DRINK</span><br><span contenteditable="true">স্বাগত পানীয় — Welcome Drink</span></p>
+      <p><span class="category">STARTER</span><br><span contenteditable="true">স্টার্টার — Starter</span></p>
+      <p><span class="category">MAIN COURSE</span><br><span contenteditable="true">বাসন্তী পোলাও — Basanti Pulao</span></p>
+      <p><span class="category">MAIN COURSE</span><br><span contenteditable="true">মাছের পদ — Fish</span></p>
+      <p><span class="category">MAIN COURSE</span><br><span contenteditable="true">মাটন — Mutton</span></p>
+      <p><span class="category">CHUTNEY & PAPAD</span><br><span contenteditable="true">চাটনি ও পাপড় — Chutney & Papad</span></p>
+      <p><span class="category">DESSERT</span><br><span contenteditable="true">মিষ্টি — Sweets</span></p>
+      <p><span class="category">DESSERT</span><br><span contenteditable="true">আইসক্রিম — Ice Cream</span></p>
+      <p><span class="category">THANK YOU</span><br><span contenteditable="true">আপনাদের উপস্থিতির জন্য ধন্যবাদ<br>Thank you for celebrating with us!</span></p>
+    </div>
+  </div>
+  <div class="controls">
+    <button onclick="toggleScroll()">Pause / Play</button>
+    <button onclick="savePage()">Save edited menu</button>
+    <div class="hint">Tap the menu text to edit it, then press “Save edited menu”.</div>
+  </div>
+  <div class="footer"><span contenteditable="true">With love & warm wishes</span>　✦</div>
+</div>
+<script>
+function toggleScroll(){
+  const c=document.getElementById('credits');
+  c.style.animationPlayState=c.style.animationPlayState==='paused'?'running':'paused';
+}
+function savePage(){
+  const clone=document.documentElement.cloneNode(true);
+  const c=clone.querySelector('#credits');
+  if(c){c.style.animation='none';c.style.paddingTop='0';}
+  const blob=new Blob(['<!doctype html>\\n'+clone.outerHTML],{type:'text/html;charset=utf-8'});
+  const a=document.createElement('a');a.href=URL.createObjectURL(blob);
+  a.download='wedding-menu-updated.html';a.click();URL.revokeObjectURL(a.href);
+  alert('Updated menu downloaded. Upload this file to Netlify to publish the changes.');
+}
+</script>
+</body>
+</html>
